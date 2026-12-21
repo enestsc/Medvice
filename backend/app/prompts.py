@@ -37,19 +37,9 @@ KURALLAR:
 
 def prompt_chat_followup(user_msg: str, patient: dict, history: list[dict]) -> tuple[str, str]:
     # --- Debug: gelen full history hakkında kısa log ---
-    print("[prompt_chat_followup] -- START --")
-    print("[prompt_chat_followup] total_turns:", len(history))
 
     # son 8 turu prompta koyuyoruz (ayrıca loglayalım)
     recent = history[-8:]
-    print("[prompt_chat_followup] recent_turns:", len(recent))
-    for i, t in enumerate(recent, 1):
-        role = t.get("role")
-        content = str(t.get("content") or "")
-
-        cleaned = content[:220].replace("\n", " ")
-        print(f"[prompt_chat_followup] recent[{i}] {role}: {cleaned}")
-        
     convo = "\n".join([f"{t['role']}: {t['content']}" for t in recent])
 
     # --- Heuristik: şimdiye kadar kaç "soru turu" yapıldı? ---
@@ -72,7 +62,6 @@ def prompt_chat_followup(user_msg: str, patient: dict, history: list[dict]) -> t
         for t in history
     )
 
-    print("[prompt_chat_followup] qa_rounds:", qa_rounds, "in_expert_mode:", in_expert_mode)
 
     name = (patient.get("name") or "").strip()
     # Selam sadece ilk turda

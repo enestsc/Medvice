@@ -1,7 +1,7 @@
 # app/store.py
 from __future__ import annotations
 from typing import Dict, Optional, List, Any
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from app.models import (
     Session,
@@ -22,14 +22,12 @@ class InMemoryStore:
     def create(self) -> Session:
         s = Session()
         self._sessions[s.id] = s
-        print(f"[STORE] create() -> {s.id}")
         return s
 
     def get(self, sid: str) -> Optional[Session]:
         s = self._sessions.get(sid)
-        print(f"[STORE] get({sid}) -> {'found' if s else 'not found'}")
         if s:
-            s.last_used_at = datetime.utcnow()
+            s.last_used_at = datetime.now(timezone.utc)
         return s
 
     def require(self, sid: str) -> Session:
@@ -42,7 +40,7 @@ class InMemoryStore:
     def add_turn(self, sid: str, role: str, content: str) -> None:
         s = self.require(sid)
         s.history.append(ChatTurn(role=role, content=content))
-        s.last_used_at = datetime.utcnow()
+        s.last_used_at = datetime.now(timezone.utc)
 
     def upsert_patient(self, sid: str, patch: dict) -> None:
         """
@@ -79,12 +77,12 @@ class InMemoryStore:
                 cur[k] = v
 
         s.patient = PatientData(**cur)
-        s.last_used_at = datetime.utcnow()
+        s.last_used_at = datetime.now(timezone.utc)
 
     def set_stage(self, sid: str, stage: str) -> None:
         s = self.require(sid)
         s.stage = stage  # type: ignore
-        s.last_used_at = datetime.utcnow()
+        s.last_used_at = datetime.now(timezone.utc)
 
     def get_stage(self, sid: str) -> str:
         """Session'ın mevcut stage'ini döndür."""
@@ -107,7 +105,7 @@ class InMemoryStore:
     # --------- janitor ----------
     def sweep(self) -> None:
         """TTL dolan oturumları temizle."""
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc)
         ttl = timedelta(seconds=int(TTL_SECONDS))
         to_del: List[str] = []
         for sid, sess in self._sessions.items():

@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { SymptomChat } from "@/components/SymptomChat";
+import { PrivacyConsent } from "@/components/PrivacyConsent";
 
 interface PatientData {
   name: string;
@@ -32,6 +33,7 @@ interface PatientData {
 const SymptomAssessment = () => {
   const [currentStep, setCurrentStep] = useState(1);
   const [showChat, setShowChat] = useState(false);
+  const [hasConsent, setHasConsent] = useState(false);
   const [validationErrors, setValidationErrors] = useState<Record<string, boolean>>({});
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [patientData, setPatientData] = useState<PatientData>({
@@ -306,6 +308,12 @@ const SymptomAssessment = () => {
             {renderStep()}
           </div>
 
+          {currentStep === totalSteps && (
+            <div className="mt-6">
+              <PrivacyConsent onConsentChange={setHasConsent} />
+            </div>
+          )}
+
           {/* Navigation */}
           <div className="flex justify-between mt-8">
             <Button
@@ -326,6 +334,7 @@ const SymptomAssessment = () => {
               <Button 
                 variant="success" 
                 size="lg"
+                disabled={!hasConsent}
                 onClick={() => {
                   const errors: Record<string, boolean> = {};
                   
