@@ -1,9 +1,10 @@
 # app/routers/labs.py
 from __future__ import annotations
-from fastapi import APIRouter, Depends, Body, UploadFile, File
+from fastapi import APIRouter, Depends, Body, UploadFile, File, HTTPException
 from typing import List, Dict, Any, Tuple
 import re
 import json
+import logging
 from pydantic import ValidationError
 
 from app.deps import get_session
@@ -17,6 +18,7 @@ from app.services.openai_service import complete
 from app.services.pdf_service import extract_text_from_upload
 from app.store import store
 
+logger = logging.getLogger("medvice.labs")
 router = APIRouter(prefix="/labs", tags=["labs"])
 
 # ---------------- helpers ----------------
@@ -154,7 +156,7 @@ def _normalize_payload(raw: Dict[str, Any], sess_id: str) -> Dict[str, Any]:
     try:
         p = PatientData.model_validate(merged).model_dump(exclude_none=True)
     except ValidationError as ve:
-        print("[labs] VALIDATION ERROR (merged):", ve)
+        logger.warning("Lab payload failed validation (%d errors)", len(ve.errors()))
         raise
 
     # labResults’ı kesin normalize et (float/status)
@@ -167,7 +169,6 @@ def _normalize_payload(raw: Dict[str, Any], sess_id: str) -> Dict[str, Any]:
 
 @router.post("/analyze")
 def analyze(body: Dict[str, Any] = Body(...), sess=Depends(get_session)):
-    print("[/labs/analyze] raw body =", json.dumps(body, ensure_ascii=False))
     patient = _normalize_payload(body, sess.id)
     
     # PDF'den çıkarılan text varsa additionalInfo'ya ekle
@@ -195,7 +196,6 @@ def analyze(body: Dict[str, Any] = Body(...), sess=Depends(get_session)):
 
 @router.post("/follow-up")
 def lab_follow_up(body: Dict[str, Any] = Body(...), sess=Depends(get_session)):
-    print("[/labs/follow-up] raw body =", json.dumps(body, ensure_ascii=False))
     patient = _normalize_payload(body, sess.id)
     store.upsert_patient(sess.id, patient)
 
@@ -210,7 +210,6 @@ def lab_follow_up(body: Dict[str, Any] = Body(...), sess=Depends(get_session)):
 
 @router.post("/final")
 def lab_final(body: Dict[str, Any] = Body(...), sess=Depends(get_session)):
-    print("[/labs/final] raw body =", json.dumps(body, ensure_ascii=False))
     patient = _normalize_payload(body, sess.id)
     store.upsert_patient(sess.id, patient)
 
@@ -223,35 +222,42 @@ def lab_final(body: Dict[str, Any] = Body(...), sess=Depends(get_session)):
 
     return {"content": out}
 
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024  # 10 MB
+
+
 @router.post("/upload-pdf")
 async def upload_pdf(file: UploadFile = File(...), sess=Depends(get_session)):
-    """
-    PDF dosyasını yükler ve text'e çevirir.
-    """
+    """Upload a PDF lab report and extract its text."""
+    filename = file.filename or "upload.pdf"
+    content = await file.read()
+    if len(content) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="Dosya boyutu 10MB'dan büyük olamaz")
+    if not filename.lower().endswith(".pdf"):
+        raise HTTPException(status_code=415, detail="Sadece PDF dosyaları desteklenir")
+
     try:
-        # Dosya boyutunu kontrol et (10MB limit)
-        content = await file.read()
-        if len(content) > 10 * 1024 * 1024:  # 10MB
-            return {"error": "Dosya boyutu 10MB'dan büyük olamaz"}
-        
-        # PDF'den text çıkar
-        extracted_text = extract_text_from_upload(content, file.filename)
-        
-        # Session'a kaydet
-        store.upsert_patient(sess.id, {
-            "additionalInfo": {
-                "uploaded_file": file.filename,
-                "extracted_text": extracted_text,
-                "file_size": len(content)
-            }
-        })
-        
-        return {
-            "success": True,
-            "filename": file.filename,
+        extracted_text = extract_text_from_upload(content, filename)
+    except Exception:
+        logger.warning("PDF extraction failed")
+        raise HTTPException(status_code=422, detail="PDF okunamadı. Dosya bozuk veya şifreli olabilir.")
+
+    if not extracted_text.strip():
+        raise HTTPException(
+            status_code=422,
+            detail="PDF içinde okunabilir metin yok (taranmış belge olabilir). Metin içeren bir PDF yükleyin.",
+        )
+
+    store.upsert_patient(sess.id, {
+        "additionalInfo": {
+            "uploaded_file": filename,
             "extracted_text": extracted_text,
-            "text_length": len(extracted_text)
+            "file_size": len(content),
         }
-        
-    except Exception as e:
-        return {"error": f"PDF işleme hatası: {str(e)}"}
+    })
+
+    return {
+        "success": True,
+        "filename": filename,
+        "extracted_text": extracted_text,
+        "text_length": len(extracted_text),
+    }

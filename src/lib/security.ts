@@ -17,7 +17,7 @@ export class SecurityManager {
   private constructor() {
     this.config = {
       maxFileSize: parseInt(import.meta.env.VITE_MAX_FILE_SIZE || '10485760'), // 10MB
-      allowedFileTypes: (import.meta.env.VITE_ALLOWED_FILE_TYPES || 'application/pdf,image/jpeg,image/jpg,image/png').split(','),
+      allowedFileTypes: (import.meta.env.VITE_ALLOWED_FILE_TYPES || 'application/pdf').split(','),
       rateLimitEnabled: import.meta.env.VITE_ENABLE_RATE_LIMITING === 'true',
       rateLimitRequests: parseInt(import.meta.env.VITE_RATE_LIMIT_REQUESTS || '10'),
       rateLimitWindow: parseInt(import.meta.env.VITE_RATE_LIMIT_WINDOW || '60000'), // 1 minute
@@ -46,7 +46,7 @@ export class SecurityManager {
     if (!this.config.allowedFileTypes.includes(file.type)) {
       return {
         valid: false,
-        error: 'Desteklenmeyen dosya formatı. Sadece PDF, JPG, JPEG ve PNG dosyaları kabul edilir.'
+        error: 'Desteklenmeyen dosya formatı. Sadece PDF dosyaları kabul edilir.'
       };
     }
 
@@ -255,32 +255,16 @@ export class PrivacyManager {
   // GDPR compliance
   public generatePrivacyNotice(): string {
     return `
-      GİZLİLİK VE GÜVENLİK BİLDİRİMİ
-      
-      Bu uygulama sağlık verilerinizi işlerken aşağıdaki güvenlik önlemlerini alır:
-      
-      1. VERİ GÜVENLİĞİ:
-         - Tüm veriler şifrelenerek işlenir
-         - Veriler 30 gün sonra otomatik olarak silinir
-         - Kişisel bilgiler anonimleştirilir
-      
-      2. KULLANIM AMACI:
-         - Sadece tahlil analizi için kullanılır
-         - Tanı koyma amacı taşımaz
-         - Doktor muayenesinin yerini tutmaz
-      
-      3. VERİ PAYLAŞIMI:
-         - Verileriniz üçüncü taraflarla paylaşılmaz
-         - Sadece OpenAI API'sine gönderilir (anonymized)
-         - Yerel olarak saklanmaz
-      
-      4. HAKLARINIZ:
-         - Verilerinizi silme hakkı
-         - İşleme itiraz etme hakkı
-         - Veri taşınabilirliği hakkı
-      
-      Bu uygulamayı kullanarak yukarıdaki koşulları kabul etmiş olursunuz.
-    `;
+GİZLİLİK BİLDİRİMİ
+
+1. İŞLEME: Girdiğiniz bilgiler ve yüklediğiniz tahlil metni, yanıt üretmek için sunucumuza ve oradan OpenAI API'sine gönderilir. Metin anonimleştirilmez; rapora ad, kimlik numarası gibi bilgiler eklemeyin.
+
+2. SAKLAMA: Sunucudaki oturum bilgileri geçici bellekte tutulur ve süre dolunca veya sunucu yeniden başlayınca silinir. Sohbet mesaj kaydı etkinleştirilmişse yazdığınız mesajlar veritabanında saklanır; otomatik silme yoktur.
+
+3. KAPSAM: Bu uygulama tanı koymaz ve doktor muayenesinin yerini tutmaz.
+
+4. HAKLARINIZ: Verilerinizin silinmesini isteme ve işlenmesine itiraz etme hakkınız vardır.
+    `.trim();
   }
 
   // Consent management

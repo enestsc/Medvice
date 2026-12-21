@@ -58,8 +58,8 @@ const LabAnalysis = () => {
   const resultsRef = useRef<HTMLDivElement | null>(null);
 
   const [patientInfo, setPatientInfo] = useState({
-    age: 30,
-    gender: "erkek" as "erkek" | "kadın",
+    age: 0,
+    gender: "" as "" | "erkek" | "kadın",
   });
 
   const [analysisState, setAnalysisState] = useState<AnalysisState>({
@@ -300,7 +300,7 @@ const LabAnalysis = () => {
                         e.preventDefault();
                       }
                     }}
-                    placeholder="30"
+                    placeholder="Yaşınız"
                     required
                     className={validationErrors.age ? "border-destructive" : ""}
                   />
@@ -347,6 +347,7 @@ const LabAnalysis = () => {
                 !analysisState.extractedText ||
                 analysisState.isLoading ||
                 !patientInfo.age ||
+                !patientInfo.gender ||
                 !hasPrivacyConsent
               }
             >
