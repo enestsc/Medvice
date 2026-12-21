@@ -65,7 +65,7 @@ BACKEND_PORT=8002 FRONTEND_PORT=8081 docker compose up -d --build
 
 ## Local development
 
-Requires Node.js 18+ and Python 3.11+.
+Requires Node.js 20+ and Python 3.11+.
 
 ```bash
 # backend
