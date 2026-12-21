@@ -1,18 +1,30 @@
 // src/lib/gpt-api.ts — Frontend -> FastAPI adapter (NO OpenAI key here)
 
-const API = import.meta.env.VITE_API_BASE || "http://localhost:8001" || "https://medvise-deploy.onrender.com";
+const API: string = (import.meta.env.VITE_API_BASE as string | undefined) || "http://localhost:8001";
+
+// ---- Errors -----------------------------------------------------------
+const FRIENDLY_ERRORS: Record<string, string> = {
+  ai_unavailable: "Yapay zekâ servisi henüz yapılandırılmamış. Lütfen daha sonra tekrar deneyin.",
+  ai_upstream_error: "Yapay zekâ servisi şu an yanıt veremiyor. Lütfen tekrar deneyin.",
+};
+
+async function apiError(res: Response): Promise<Error> {
+  const body = await res.json().catch(() => null);
+  const detail = typeof body?.detail === "string" ? body.detail : null;
+  return new Error(FRIENDLY_ERRORS[body?.code] ?? detail ?? `İstek başarısız oldu (${res.status})`);
+}
 
 // ---- Session helpers -------------------------------------------------
 function getLocalSid(): string | null {
   try { return localStorage.getItem("sid"); } catch { return null; }
 }
 function setLocalSid(sid: string) {
-  try { localStorage.setItem("sid", sid); } catch {}
+  try { localStorage.setItem("sid", sid); } catch { /* storage unavailable (private mode) */ }
 }
 
 export async function createSession(): Promise<{ session_id: string }> {
   const res = await fetch(`${API}/sessions`, { method: "POST" });
-  if (!res.ok) throw new Error(await res.text());
+  if (!res.ok) throw await apiError(res);
   const data = await res.json();
   if (data?.session_id) setLocalSid(data.session_id);
   return data;
@@ -67,7 +79,7 @@ export async function assessmentInitial(form: {
       headers: authHeaders(sid),
       body: JSON.stringify(form),
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) throw await apiError(res);
     return res.json() as Promise<{ content: string }>;
   });
 }
@@ -85,7 +97,7 @@ export async function assessmentFollowUp(payload: {
         patientData: payload,
       }),
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) throw await apiError(res);
     return res.json() as Promise<{ content: string }>;
   });
 }
@@ -106,7 +118,7 @@ export async function assessmentExpert(payload: {
         patientData: payload,
       }),
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) throw await apiError(res);
     return res.json() as Promise<{ content: string }>;
   });
 }
@@ -119,7 +131,7 @@ export async function chatSend(message: string) {
       headers: authHeaders(sid),
       body: JSON.stringify({ message }),
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) throw await apiError(res);
     return res.json() as Promise<{ content: string; auto_expert?: boolean; expert?: string }>;
   });
 }
@@ -148,7 +160,7 @@ export async function analyzeLabs(payload: {
         patientData: payload,
       }),
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) throw await apiError(res);
     return res.json();
   });
 }
@@ -163,7 +175,7 @@ export async function labsFollowUp(additionalInfo: Record<string, any>) {
         patientData: { additionalInfo },
       }),
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) throw await apiError(res);
     return res.json();
   });
 }
@@ -183,7 +195,7 @@ export async function labsFinal(ctx: {
         patientData: ctx,
       }),
     });
-    if (!res.ok) throw new Error(await res.text());
+    if (!res.ok) throw await apiError(res);
     return res.json();
   });
 }
@@ -216,12 +228,4 @@ export async function uploadPDF(file: File): Promise<{
 
     return res.json();
   });
-}
-
-// ---- PDF placeholder (fallback) --------------------------------------------------
-export async function extractTextFromPDF(file: File): Promise<string> {
-  const type = file.type || "unknown";
-  const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
-  const meta = type.includes("pdf") ? "PDF" : type.includes("image") ? "Görüntü" : "Dosya";
-  return `(${meta}) "${file.name}" dosyası işlendi. Yaklaşık boyut: ${sizeMB} MB.\n\nNot: Bu önizleme amaçlı yer tutucu metindir.`;
 }

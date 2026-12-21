@@ -1,5 +1,5 @@
 # app/services/pdf_service.py
-import PyPDF2
+import pypdf
 import io
 from typing import Optional
 
@@ -9,7 +9,7 @@ def extract_text_from_pdf(file_content: bytes) -> str:
     """
     try:
         pdf_file = io.BytesIO(file_content)
-        pdf_reader = PyPDF2.PdfReader(pdf_file)
+        pdf_reader = pypdf.PdfReader(pdf_file)
         
         text = ""
         for page_num in range(len(pdf_reader.pages)):

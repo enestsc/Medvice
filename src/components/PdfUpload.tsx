@@ -11,7 +11,7 @@ import {
   AlertTriangle,
   Loader2,
 } from "lucide-react";
-import { uploadPDF, extractTextFromPDF } from "@/lib/gpt-api";
+import { uploadPDF } from "@/lib/gpt-api";
 
 interface PdfUploadProps {
   onFileProcessed: (extractedText: string, fileName: string) => void;
@@ -26,12 +26,7 @@ export const PdfUpload = ({ onFileProcessed, onError }: PdfUploadProps) => {
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const acceptedTypes = [
-    "application/pdf",
-    "image/jpeg",
-    "image/jpg",
-    "image/png",
-  ];
+  const acceptedTypes = ["application/pdf"];
 
   const maxFileSize = 10 * 1024 * 1024; // 10MB
 
@@ -65,7 +60,7 @@ export const PdfUpload = ({ onFileProcessed, onError }: PdfUploadProps) => {
   const handleFile = async (file: File) => {
     // Validate file type
     if (!acceptedTypes.includes(file.type)) {
-      setError("Sadece PDF, JPG, JPEG ve PNG dosyaları desteklenir.");
+      setError("Sadece PDF dosyaları desteklenir.");
       return;
     }
 
@@ -94,22 +89,9 @@ export const PdfUpload = ({ onFileProcessed, onError }: PdfUploadProps) => {
         });
       }, 200);
 
-      // Extract text via backend
-      let extractedText: string;
-      if (file.type === "application/pdf") {
-        // PDF için backend'e gönder
-        const result = await uploadPDF(file);
-        if (result.success) {
-          extractedText = result.extracted_text;
-          console.log("📄 Extracted text (backend):", extractedText.slice(0, 200));
-        } else {
-          throw new Error(result.error || "PDF işleme hatası");
-        }
-      } else {
-        // Diğer dosya türleri için fallback
-        extractedText = await extractTextFromPDF(file);
-        console.log("📄 Extracted text (fallback):", extractedText.slice(0, 200));
-      }
+      const result = await uploadPDF(file);
+      if (!result.success) throw new Error(result.error || "PDF işleme hatası");
+      const extractedText = result.extracted_text;
       
       if (progressInterval) clearInterval(progressInterval);
       setProgress(100);
@@ -155,7 +137,7 @@ export const PdfUpload = ({ onFileProcessed, onError }: PdfUploadProps) => {
             Tahlil Raporu Yükle
           </CardTitle>
           <CardDescription>
-            PDF, JPG, JPEG veya PNG formatında tahlil raponuzu yükleyin
+            PDF formatında tahlil raporunuzu yükleyin
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -178,7 +160,7 @@ export const PdfUpload = ({ onFileProcessed, onError }: PdfUploadProps) => {
                 <input
                   ref={fileInputRef}
                   type="file"
-                  accept=".pdf,.jpg,.jpeg,.png"
+                  accept=".pdf"
                   onChange={handleFileSelect}
                   className="hidden"
                 />
@@ -246,9 +228,8 @@ export const PdfUpload = ({ onFileProcessed, onError }: PdfUploadProps) => {
           <h4 className="font-medium mb-2">Desteklenen Dosya Formatları:</h4>
           <ul className="text-sm text-muted-foreground space-y-1">
             <li>• PDF dosyaları (tahlil raporları)</li>
-            <li>• JPG, JPEG, PNG görüntü dosyaları</li>
             <li>• Maksimum dosya boyutu: 10MB</li>
-            <li>• Okunabilir, net görüntü kalitesi önerilir</li>
+            <li>• Metin içeren PDF gerekir (taranmış görüntü okunamaz)</li>
           </ul>
         </CardContent>
       </Card>
