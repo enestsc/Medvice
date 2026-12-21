@@ -95,3 +95,7 @@ pip-wheel-metadata/
 Thumbs.db
 ehthumbs.db
 Desktop.ini
+# Local AI-agent tooling
+.agentbase/
+.claude/
+CLAUDE.md

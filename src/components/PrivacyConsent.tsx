@@ -70,8 +70,7 @@ export const PrivacyConsent = ({ onConsentChange }: PrivacyConsentProps) => {
         </CardHeader>
         <CardContent>
           <p className="text-sm text-muted-foreground">
-            Verilerinizin güvenli işlenmesi için gerekli izinleri verdiniz. 
-            Uygulamayı güvenle kullanabilirsiniz.
+            Sağlık verilerinizin işlenmesine onay verdiniz.
           </p>
         </CardContent>
       </Card>
@@ -102,9 +101,9 @@ export const PrivacyConsent = ({ onConsentChange }: PrivacyConsentProps) => {
           <div className="text-sm">
             <h4 className="font-medium mb-2">Önemli Bilgiler:</h4>
             <ul className="space-y-1 text-muted-foreground">
-              <li>• Verileriniz şifrelenerek işlenir</li>
-              <li>• 30 gün sonra otomatik olarak silinir</li>
-              <li>• Sadece tahlil analizi için kullanılır</li>
+              <li>• Bilgileriniz yanıt üretmek için OpenAI'ye gönderilir</li>
+              <li>• Raporunuzda ad ve kimlik numarası bırakmayın</li>
+              <li>• Sohbet mesajları saklanabilir</li>
               <li>• Tanı koyma amacı taşımaz</li>
               <li>• Doktor muayenesinin yerini tutmaz</li>
             </ul>

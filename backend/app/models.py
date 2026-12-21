@@ -2,8 +2,12 @@
 from __future__ import annotations
 from pydantic import BaseModel, Field
 from typing import List, Dict, Optional, Literal, Any
-from datetime import datetime
+from datetime import datetime, timezone
 from uuid import uuid4
+
+def _utcnow() -> datetime:
+    return datetime.now(timezone.utc)
+
 
 Stage = Literal[
     "initial_assessment", "follow_up", "expert_evaluation",
@@ -52,15 +56,15 @@ class PatientData(BaseModel):
 class ChatTurn(BaseModel):
     role: Literal["user", "assistant", "system"]
     content: str
-    ts: datetime = Field(default_factory=datetime.utcnow)
+    ts: datetime = Field(default_factory=_utcnow)
 
 class Session(BaseModel):
     id: str = Field(default_factory=lambda: uuid4().hex)
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=_utcnow)
     stage: Optional[Stage] = None
     patient: PatientData = Field(default_factory=PatientData)
     history: List[ChatTurn] = Field(default_factory=list)
-    last_used_at: datetime = Field(default_factory=datetime.utcnow)
+    last_used_at: datetime = Field(default_factory=_utcnow)
 
 class CreateSessionResp(BaseModel):
     session_id: str

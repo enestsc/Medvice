@@ -115,6 +115,7 @@ export const SymptomChat = ({ patientData, onBack }: SymptomChatProps) => {
 
   // Kullanıcı mesajını Supabase'e kaydet
   const saveUserMessage = async (message: string) => {
+    if (!supabase) return;
     try {
       await supabase
         .from('chat_messages')

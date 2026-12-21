@@ -32,7 +32,6 @@ def _normalize_initial_payload(data: dict) -> InitialForm:
 
 @router.post("/initial")
 def initial_any(body: dict = Body(...), sess=Depends(get_session)):
-    print("[/assessment/initial] raw body =", json.dumps(body, ensure_ascii=False))
 
     form = _normalize_initial_payload(body)
     form_dict = form.model_dump(exclude_none=True)
