@@ -101,7 +101,7 @@ export const PrivacyConsent = ({ onConsentChange }: PrivacyConsentProps) => {
           <div className="text-sm">
             <h4 className="font-medium mb-2">Önemli Bilgiler:</h4>
             <ul className="space-y-1 text-muted-foreground">
-              <li>• Bilgileriniz yanıt üretmek için OpenAI'ye gönderilir</li>
+              <li>• Bilgileriniz yanıt üretmek için dış bir yapay zekâ servisine gönderilir</li>
               <li>• Raporunuzda ad ve kimlik numarası bırakmayın</li>
               <li>• Sohbet mesajları saklanabilir</li>
               <li>• Tanı koyma amacı taşımaz</li>
