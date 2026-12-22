@@ -1,5 +1,6 @@
 # app/routers/labs.py
 from __future__ import annotations
+from fastapi.concurrency import run_in_threadpool
 from fastapi import APIRouter, Depends, Body, UploadFile, File, HTTPException
 from typing import List, Dict, Any, Tuple
 import re
@@ -229,14 +230,14 @@ MAX_UPLOAD_BYTES = 10 * 1024 * 1024  # 10 MB
 async def upload_pdf(file: UploadFile = File(...), sess=Depends(get_session)):
     """Upload a PDF lab report and extract its text."""
     filename = file.filename or "upload.pdf"
-    content = await file.read()
+    content = await file.read(MAX_UPLOAD_BYTES + 1)
     if len(content) > MAX_UPLOAD_BYTES:
         raise HTTPException(status_code=413, detail="Dosya boyutu 10MB'dan büyük olamaz")
     if not filename.lower().endswith(".pdf"):
         raise HTTPException(status_code=415, detail="Sadece PDF dosyaları desteklenir")
 
     try:
-        extracted_text = extract_text_from_upload(content, filename)
+        extracted_text = await run_in_threadpool(extract_text_from_upload, content, filename)
     except Exception:
         logger.warning("PDF extraction failed")
         raise HTTPException(status_code=422, detail="PDF okunamadı. Dosya bozuk veya şifreli olabilir.")

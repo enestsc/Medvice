@@ -12,6 +12,9 @@ from app.settings import settings
 
 
 TTL_SECONDS = getattr(settings, "SESSION_TTL", 3600)
+MAX_HISTORY_TURNS = 40
+MAX_ANSWERS = 50
+MAX_SESSIONS = 1000
 
 
 class InMemoryStore:
@@ -20,6 +23,9 @@ class InMemoryStore:
 
     # --------- session lifecycle ----------
     def create(self) -> Session:
+        if len(self._sessions) >= MAX_SESSIONS:
+            oldest = min(list(self._sessions.values()), key=lambda x: x.last_used_at)
+            self._sessions.pop(oldest.id, None)
         s = Session()
         self._sessions[s.id] = s
         return s
@@ -40,25 +46,23 @@ class InMemoryStore:
     def add_turn(self, sid: str, role: str, content: str) -> None:
         s = self.require(sid)
         s.history.append(ChatTurn(role=role, content=content))
+        del s.history[:-MAX_HISTORY_TURNS]
         s.last_used_at = datetime.now(timezone.utc)
 
     def upsert_patient(self, sid: str, patch: dict) -> None:
         """
         Hasta verisini 'shallow + akıllı' şekilde birleştirir:
         - primitives (age, gender, symptoms…) direkt overwrite (None ise yok sayılır)
-        - previousAnswers: listeyi mevcutların sonuna ekler (tekrarları filtrelemez)
+        - previousAnswers: gelen liste mevcut olanın yerine geçer (son MAX_ANSWERS)
         - additionalInfo: dict seviyesinde merge eder
         """
         s = self.require(sid)
 
         cur: dict = s.patient.model_dump(exclude_none=True)
 
-        # previousAnswers merge
-        if "previousAnswers" in patch and isinstance(patch["previousAnswers"], list):
-            prev: List[str] = list(cur.get("previousAnswers") or [])
-            prev.extend([str(x) for x in patch["previousAnswers"]])
-            if prev:
-                cur["previousAnswers"] = prev
+        # previousAnswers: replace (appending here duplicated the list on every call)
+        if isinstance(patch.get("previousAnswers"), list):
+            cur["previousAnswers"] = [str(x) for x in patch["previousAnswers"]][-MAX_ANSWERS:]
 
         # additionalInfo merge
         if "additionalInfo" in patch and isinstance(patch["additionalInfo"], dict):
@@ -108,7 +112,7 @@ class InMemoryStore:
         now = datetime.now(timezone.utc)
         ttl = timedelta(seconds=int(TTL_SECONDS))
         to_del: List[str] = []
-        for sid, sess in self._sessions.items():
+        for sid, sess in list(self._sessions.items()):
             if now - sess.last_used_at > ttl:
                 to_del.append(sid)
         for sid in to_del:

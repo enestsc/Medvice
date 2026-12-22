@@ -3,6 +3,9 @@ import pypdf
 import io
 from typing import Optional
 
+MAX_PAGES = 30
+MAX_TEXT_CHARS = 20_000
+
 def extract_text_from_pdf(file_content: bytes) -> str:
     """
     PDF dosyasından text çıkarır.
@@ -12,11 +15,11 @@ def extract_text_from_pdf(file_content: bytes) -> str:
         pdf_reader = pypdf.PdfReader(pdf_file)
         
         text = ""
-        for page_num in range(len(pdf_reader.pages)):
+        for page_num in range(min(len(pdf_reader.pages), MAX_PAGES)):
             page = pdf_reader.pages[page_num]
             text += page.extract_text() + "\n"
         
-        return text.strip()
+        return text.strip()[:MAX_TEXT_CHARS]
     
     except Exception as e:
         raise Exception(f"PDF okuma hatası: {str(e)}")

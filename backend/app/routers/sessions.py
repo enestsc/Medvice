@@ -1,4 +1,5 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
+from app.deps import get_session
 from app.store import store
 from app.models import CreateSessionResp, SessionSnapshot
 
@@ -9,12 +10,10 @@ def create_session():
     sess = store.create()
     return CreateSessionResp(session_id=sess.id)
 
-@router.get("/{sid}", response_model=SessionSnapshot)
-def get_session(sid: str):
-    s = store.snapshot(sid)
-    if not s:
-        from fastapi import HTTPException
-        raise HTTPException(status_code=404, detail="Session not found or expired")
+@router.get("/me", response_model=SessionSnapshot)
+def read_session(s=Depends(get_session)):
+    # The id is the only key to the health history, so it travels in the
+    # X-Session-Id header and never in the URL (URLs end up in access logs).
     return SessionSnapshot(
         id=s.id,
         stage=s.stage,
