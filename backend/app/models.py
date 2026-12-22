@@ -16,39 +16,39 @@ Stage = Literal[
 
 # ——— UI’deki “Tahlil Değerleri” ile birebir uyumlu ———
 class LabValue(BaseModel):
-    name: str
+    name: str = Field(max_length=200)
     # UI bazen "11" gibi string gönderebilir; tolerans için union
     value: float | str
-    unit: Optional[str] = None
+    unit: Optional[str] = Field(default=None, max_length=200)
     normalRange: Optional[str] = None  # "12-15" biçimi
     status: Optional[Literal["normal", "high", "low"]] = None
 
 # ——— Form (belirti) tarafı ———
 class InitialForm(BaseModel):
-    name: Optional[str] = None
+    name: Optional[str] = Field(default=None, max_length=200)
     age: Optional[int] = None
-    gender: Optional[str] = None
-    symptoms: Optional[str] = None
-    duration: Optional[str] = None
-    extra_notes: Optional[str] = None
+    gender: Optional[str] = Field(default=None, max_length=200)
+    symptoms: Optional[str] = Field(default=None, max_length=4000)
+    duration: Optional[str] = Field(default=None, max_length=200)
+    extra_notes: Optional[str] = Field(default=None, max_length=4000)
 
 # ——— Oturum profili ———
 class PatientData(BaseModel):
     # Temel
-    name: Optional[str] = None
+    name: Optional[str] = Field(default=None, max_length=200)
     age: Optional[int] = None
-    gender: Optional[str] = None
-    symptoms: Optional[str] = None
+    gender: Optional[str] = Field(default=None, max_length=200)
+    symptoms: Optional[str] = Field(default=None, max_length=4000)
 
     # Form ek alanlar
-    duration: Optional[str] = None
-    extra_notes: Optional[str] = None
+    duration: Optional[str] = Field(default=None, max_length=200)
+    extra_notes: Optional[str] = Field(default=None, max_length=4000)
 
     # Sohbet/akış
-    previousAnswers: Optional[List[str]] = None
+    previousAnswers: Optional[List[str]] = Field(default=None, max_length=50)
 
     # LAB: UI’deki dizi yapısı
-    labResults: Optional[List[LabValue]] = None
+    labResults: Optional[List[LabValue]] = Field(default=None, max_length=100)
 
     # Serbest ek bilgi (string, number, bool…)
     additionalInfo: Optional[Dict[str, Any]] = None
@@ -78,7 +78,7 @@ class GenericMessageReq(BaseModel):
     message: str
 
 class ChatRequest(BaseModel):
-    message: str
+    message: str = Field(min_length=1, max_length=4000)
     mode: Literal["follow_up", "qa"] = "follow_up"
 
 class SessionSnapshot(BaseModel):

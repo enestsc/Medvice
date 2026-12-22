@@ -13,10 +13,10 @@ def test_health_reports_ai_state(client):
 
 
 def test_session_lifecycle(client, sid):
-    r = client.get(f"/sessions/{sid}")
+    r = client.get("/sessions/me", headers={"X-Session-Id": sid})
     assert r.status_code == 200
     assert r.json()["id"] == sid
-    assert client.get("/sessions/does-not-exist").status_code == 404
+    assert client.get("/sessions/me", headers={"X-Session-Id": "nope"}).status_code == 404
 
 
 def test_requires_session_header(client):
@@ -38,7 +38,7 @@ def test_initial_assessment_returns_ai_content(client, sid, fake_ai):
     assert r.status_code == 200
     assert "Ne zamandır" in r.json()["content"]
     assert len(fake_ai) == 1
-    snap = client.get(f"/sessions/{sid}").json()
+    snap = client.get("/sessions/me", headers={"X-Session-Id": sid}).json()
     assert snap["stage"] == "initial_assessment"
 
 
@@ -183,6 +183,34 @@ def test_openrouter_requests_deny_data_collection(monkeypatch, base_url, expecte
     monkeypatch.setattr(openai_service, "_get_client", lambda: client)
     assert openai_service.complete("s", "u") == "ok"
     assert seen["extra_body"] == expected
+
+
+def test_lab_calls_do_not_multiply_previous_answers(client, sid, fake_ai):
+    headers = {"X-Session-Id": sid}
+    client.post(
+        "/assessment/follow-up",
+        json={"stage": "follow_up", "patientData": {"previousAnswers": ["a", "b"]}},
+        headers=headers,
+    )
+    for _ in range(3):
+        client.post("/labs/analyze", json={"patientData": {"age": 30}}, headers=headers)
+    patient = client.get("/sessions/me", headers=headers).json()["patient"]
+    assert patient["previousAnswers"] == ["a", "b"]
+
+
+def test_oversized_inputs_are_rejected(client, sid):
+    headers = {"X-Session-Id": sid}
+    assert client.post("/chat/send", json={"message": "x" * 5000}, headers=headers).status_code == 422
+    huge = {"message": "x" * 200_000}
+    assert client.post("/chat/send", json=huge, headers=headers).status_code == 413
+
+
+def test_cors_rejects_vercel_wildcard(client):
+    r = client.options(
+        "/sessions",
+        headers={"Origin": "https://evil.vercel.app", "Access-Control-Request-Method": "POST"},
+    )
+    assert "access-control-allow-origin" not in r.headers
 
 
 def test_range_and_status_helpers():

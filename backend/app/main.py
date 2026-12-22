@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse
 from openai import OpenAIError
 from pydantic import ValidationError
 
+from app.body_limit import body_limit
 from app.rate_limit import rate_limit
 from app.settings import settings
 from app.routers import sessions, assessment, labs, chat
@@ -22,7 +23,10 @@ logger = logging.getLogger("medvice")
 
 async def janitor():
     while True:
-        store.sweep()
+        try:
+            store.sweep()
+        except Exception:
+            logger.exception("Session cleanup failed")
         await asyncio.sleep(60)
 
 
@@ -42,14 +46,14 @@ app = FastAPI(title="Medvice Backend", version="0.2.0", docs_url="/docs", lifesp
 # ==== CORS ====
 allow_list = list(dict.fromkeys(filter(None, [*settings.CORS_ORIGINS, settings.FRONTEND_ORIGIN])))
 
+app.middleware("http")(body_limit)
 # Registered before CORS so that 429 responses still carry CORS headers.
 app.middleware("http")(rate_limit)
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allow_list,
-    allow_origin_regex=r"^https:\/\/.*\.vercel\.app$",  # Vercel previews
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )

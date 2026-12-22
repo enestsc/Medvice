@@ -115,10 +115,6 @@ const LabAnalysis = () => {
 
 
   const startAnalysis = async () => {
-    console.log("🚀 Analiz başlatılıyor...");
-    console.log("👤 Hasta bilgileri:", patientInfo);
-    console.log("📄 Çıkarılan metin:", analysisState.extractedText);
-    console.log("🔒 Gizlilik onayı:", hasPrivacyConsent);
 
     try {
       // Basit validasyon

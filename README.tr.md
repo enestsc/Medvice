@@ -1,79 +1,71 @@
 <div align="center">
 
-# Medvice
+# 🩺 Medvice
 
-**Yapay zekâ destekli belirti değerlendirme ve tahlil sonucu açıklama**
+**Yapay zekâ destekli belirti değerlendirme ve tahlil raporu açıklama**
 
-[English](README.md) · Türkçe
+[![CI](https://github.com/enestsc/Medvice/actions/workflows/ci.yml/badge.svg)](https://github.com/enestsc/Medvice/actions/workflows/ci.yml)
 
-![Medvice ana sayfa](docs/screenshots/home.jpg)
+[English](README.md) · **Türkçe**
+
+<img src="docs/screenshots/home.png" alt="Medvice ana sayfa" width="100%">
 
 </div>
 
-> [!WARNING]
-> Medvice **tıbbi cihaz değildir**. Tanı koymaz ve doktor muayenesinin yerini tutmaz.
-> Acil durumlarda 112'yi arayın.
+> [!NOTE]
+> Portfolyo projesidir; yayında değildir ve aktif geliştirilmiyor. **Tıbbi cihaz değildir**:
+> tanı koymaz, doktorun yerini tutmaz. Acil durumda 112'yi arayın.
 
-## Özellikler
+## Yönlendirmeli belirti değerlendirme
 
-- **Belirti değerlendirme**: üç adımlı form ve ardından yönlendirmeli sohbet
-- **Tahlil analizi**: PDF rapor yükleyip sade dille açıklama alma
-- Uyarı işaretleri için **acil durum bildirimleri**
-- Tüm sistem için **Docker kurulumu**
+Kısa bir form temel bilgileri alır, ardından sohbet ek sorular sorar.
 
-| Belirti değerlendirme | Tahlil analizi |
-|---|---|
-| ![Belirti formu](docs/screenshots/symptom-assessment.jpg) | ![Tahlil analizi](docs/screenshots/lab-analysis.jpg) |
+| Belirtileri anlatın | Sohbetle netleştirin |
+|:---:|:---:|
+| <img src="docs/screenshots/symptom-form.png" alt="Belirti formu, 2. adım"> | <img src="docs/screenshots/chat.png" alt="Takip sohbeti"> |
 
-## Mimari
+## Sade dille tahlil açıklaması
 
-React + Vite arayüzü, FastAPI sunucusuna bağlanır; sunucu OpenRouter (veya OpenAI) API'yi çağırır.
-Supabase ayarlanırsa sohbet mesajları ayrıca oraya kaydedilir (isteğe bağlı).
+PDF raporu yükleyin, referans aralığı dışındaki değerlerin açıklamasını alın.
 
-**Projeyi yeniden ayağa kaldıracaksanız:** [kurulum ve yapılacaklar listesi](docs/KURULUM.md).
+<img src="docs/screenshots/lab-result.png" alt="Tahlil analizi sonucu" width="100%">
 
-## Docker ile hızlı başlangıç
+## Telefonda da çalışır
 
-Önce depoyu klonlayın:
+<p align="center">
+  <img src="docs/screenshots/mobile-home.png" alt="Mobil ana sayfa" width="28%">
+  &nbsp;
+  <img src="docs/screenshots/mobile-form.png" alt="Mobil belirti formu" width="28%">
+  &nbsp;
+  <img src="docs/screenshots/mobile-lab.png" alt="Mobil tahlil analizi" width="28%">
+</p>
+
+<sub>Görsellerdeki veriler uydurmadır. Yapay zekâ yanıtları gösterim amaçlı örnek metindir, gerçek model çıktısı değildir.</sub>
+
+## Teknoloji
+
+React, TypeScript, Vite, Tailwind CSS · FastAPI (Python) · OpenRouter · Docker Compose, GitHub Actions
+
+## Güvenlik ve gizlilik
+
+- Sağlık verileri ve istek içerikleri loglara yazılmaz
+- İstek, dosya, metin ve oturum geçmişi için boyut sınırı
+- IP başına istek sınırı ve sıkı CORS listesi
+- Oturum kimliği adres satırında değil, başlıkta taşınır
+
+Bilinen sınırlar: **kullanıcı girişi yoktur** ve sağlık verileri **dış bir yapay zekâ servisine gönderilir**.
+Gerçek hastalara açmadan önce bunlar ve mevzuat (KVKK) ele alınmalıdır. Bkz. [SECURITY.md](SECURITY.md).
+
+## Yerelde çalıştırma
 
 ```bash
 git clone https://github.com/enestsc/Medvice.git
 cd Medvice
-```
-
-```bash
-cp backend/.env.example backend/.env   # sonra OPENAI_API_KEY satırına OpenRouter anahtarınızı yazın
+cp backend/.env.example backend/.env   # OPENAI_API_KEY satırına OpenRouter anahtarınızı yazın
 docker compose up -d --build
 ```
 
-<http://localhost:8080> adresini açın. API dokümanı: <http://localhost:8001/docs>.
+<http://localhost:8080> adresini açın. Kapatmak için `docker compose down`.
+8001 doluysa komutun başına `BACKEND_PORT=8002` ekleyin.
 
-Port doluysa:
-
-```bash
-BACKEND_PORT=8002 FRONTEND_PORT=8081 docker compose up -d --build
-```
-
-## Yerel geliştirme, ayarlar ve API
-
-Ayrıntılar için [İngilizce README](README.md#local-development).
-
-## Testler
-
-```bash
-cd backend && pip install -r requirements-dev.txt && pytest
-```
-
-```bash
-npm run lint && npm run build
-```
-
-## Gizlilik ve bilinen sınırlar
-
-- Kullanıcının girdiği sağlık verileri işlenmek üzere **dış bir yapay zekâ servisine (OpenRouter veya OpenAI) gönderilir**.
-- Sohbet mesajları yalnızca Supabase ayarlanırsa saklanır; otomatik silme yoktur.
-- Yalnızca metin içeren PDF desteklenir (tarama ve fotoğraf için OCR yok).
-- Sunucu oturumları bellekte tutulur: yeniden başlatınca silinir, tek worker desteklenir.
-- Kullanıcı girişi yoktur. İstek sınırı IP başına ve bellektedir.
-
-Bu maddeler ve ilgili mevzuat (KVKK, GDPR) ele alınmadan gerçek hastalara açmayın.
+Ayarlar ve API: [İngilizce README](README.md#run-it-locally) · Yeniden ayağa kaldırma listesi: [docs/KURULUM.md](docs/KURULUM.md)
