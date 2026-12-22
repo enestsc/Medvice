@@ -1,8 +1,8 @@
+import { AppHeader } from "@/components/AppHeader";
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   Send,
@@ -11,7 +11,6 @@ import {
   Loader2,
   AlertTriangle,
   ArrowLeft,
-  MessageSquare,
 } from "lucide-react";
 
 import { createSession, assessmentInitial, chatSend } from "@/lib/gpt-api";
@@ -43,13 +42,14 @@ export const SymptomChat = ({ patientData, onBack }: SymptomChatProps) => {
   const [inputMessage, setInputMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   // yeni mesaj gelince scroll en alta
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+    const list = listRef.current;
+    if (list) list.scrollTop = list.scrollHeight;
+  }, [messages, isLoading]);
 
   // AI cevabı geldikten sonra input alanına otomatik focus
   useEffect(() => {
@@ -182,63 +182,43 @@ export const SymptomChat = ({ patientData, onBack }: SymptomChatProps) => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-primary-light via-background to-accent-light">
-      {/* Header */}
-      <div className="border-b border-border/50 bg-background/80 backdrop-blur-sm">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <Button
-              variant="ghost"
-              onClick={onBack}
-              className="flex items-center gap-2 text-muted-foreground hover:text-foreground"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Geri Dön
-            </Button>
-            <Badge variant="outline">
-              <MessageSquare className="w-3 h-3 mr-1" />
-              AI Sağlık Danışmanı
-            </Badge>
-          </div>
-        </div>
-      </div>
+      <AppHeader>
+        <Button variant="ghost" onClick={onBack} className="gap-2 text-muted-foreground hover:text-foreground">
+          <ArrowLeft className="w-4 h-4" />
+          Geri Dön
+        </Button>
+      </AppHeader>
 
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-4 py-6">
         <div className="max-w-4xl mx-auto">
+          <h1 className="mb-3 text-2xl font-bold text-foreground">AI Sağlık Danışmanı</h1>
+
           {/* Patient Summary */}
-          <Card className="mb-6">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Bot className="w-5 h-5 text-primary" />
-                Hasta Özeti
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-                <div>
-                  <span className="font-medium">Yaş:</span> {patientData.age}
-                </div>
-                <div>
-                  <span className="font-medium">Cinsiyet:</span> {patientData.gender}
-                </div>
-                <div>
-                  <span className="font-medium">Belirti Süresi:</span> {patientData.duration}
-                </div>
-              </div>
-              <div className="mt-3 text-sm">
-                <span className="font-medium">Ana Şikayet:</span> {patientData.symptoms}
-              </div>
-              {patientData.additionalInfo && (
-                <div className="mt-2 text-sm">
-                  <span className="font-medium">Ek Bilgiler:</span> {patientData.additionalInfo}
-                </div>
-              )}
-            </CardContent>
-          </Card>
+          <details className="mb-4 rounded-xl border border-border bg-card px-4 py-3 text-sm">
+            <summary className="cursor-pointer font-medium text-foreground">
+              Hasta özeti: {patientData.age} yaş, {patientData.gender}, {patientData.duration}
+            </summary>
+            <p className="mt-2">
+              <span className="font-medium">Ana şikayet:</span> {patientData.symptoms}
+            </p>
+            {patientData.additionalInfo && (
+              <p className="mt-1">
+                <span className="font-medium">Ek bilgiler:</span> {patientData.additionalInfo}
+              </p>
+            )}
+          </details>
 
           {/* Chat Messages */}
-          <Card className="h-[500px] md:h-[600px] lg:h-[700px] mb-4">
+          <Card className="mb-4 h-[60vh] min-h-[360px]">
             <CardContent className="p-0 h-full">
-              <div className="h-full overflow-y-auto p-4 space-y-4">
+              <div
+                ref={listRef}
+                role="log"
+                aria-live="polite"
+                aria-label="Sohbet mesajları"
+                tabIndex={0}
+                className="h-full overflow-y-auto p-4 space-y-4"
+              >
                 {messages.length === 0 && isLoading && (
                   <div className="flex items-center justify-center h-full">
                     <div className="text-center">
@@ -316,7 +296,6 @@ export const SymptomChat = ({ patientData, onBack }: SymptomChatProps) => {
                   </div>
                 )}
 
-                <div ref={messagesEndRef} />
               </div>
             </CardContent>
           </Card>
@@ -332,6 +311,7 @@ export const SymptomChat = ({ patientData, onBack }: SymptomChatProps) => {
           {/* Message Input */}
           <div className="flex gap-2">
             <Input
+              aria-label="Mesajınız"
               ref={inputRef}
               value={inputMessage}
               onChange={(e) => setInputMessage(e.target.value)}
@@ -340,7 +320,7 @@ export const SymptomChat = ({ patientData, onBack }: SymptomChatProps) => {
               disabled={isLoading}
               className="flex-1"
             />
-            <Button onClick={sendMessage} disabled={!inputMessage.trim() || isLoading} size="icon">
+            <Button aria-label="Gönder" onClick={sendMessage} disabled={!inputMessage.trim() || isLoading} size="icon">
               {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
             </Button>
           </div>
