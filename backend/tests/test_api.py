@@ -1,6 +1,8 @@
 import io
 import logging
 
+import pytest
+
 from app.routers.labs import _compute_status, _parse_range, _extract_questions, _detect_critical
 
 
@@ -157,6 +159,30 @@ def test_rate_limit_applies_to_posts(client, monkeypatch):
     codes = [client.post("/sessions").status_code for _ in range(3)]
     assert codes == [200, 200, 429]
     assert client.get("/health").status_code == 200
+
+
+@pytest.mark.parametrize(
+    "base_url, expected",
+    [("https://openrouter.ai/api/v1", {"provider": {"data_collection": "deny"}}), ("", None)],
+)
+def test_openrouter_requests_deny_data_collection(monkeypatch, base_url, expected):
+    from types import SimpleNamespace
+
+    from app.services import openai_service
+    from app.settings import settings
+
+    seen = {}
+
+    def create(**kwargs):
+        seen.update(kwargs)
+        message = SimpleNamespace(content=" ok ")
+        return SimpleNamespace(choices=[SimpleNamespace(message=message)])
+
+    client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
+    monkeypatch.setattr(settings, "OPENAI_BASE_URL", base_url)
+    monkeypatch.setattr(openai_service, "_get_client", lambda: client)
+    assert openai_service.complete("s", "u") == "ok"
+    assert seen["extra_body"] == expected
 
 
 def test_range_and_status_helpers():

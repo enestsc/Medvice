@@ -5,8 +5,8 @@ Projeyi yeniden ayağa kaldırırken bu sırayla ilerleyin.
 ## 1. Yerelde çalıştır
 
 - [ ] Docker Desktop'ı açın.
-- [ ] [OpenAI](https://platform.openai.com) hesabında bir API anahtarı oluşturun ve aylık harcama sınırı koyun.
-- [ ] `cp backend/.env.example backend/.env` komutunu çalıştırın, `OPENAI_API_KEY` değerini yazın.
+- [ ] [OpenRouter](https://openrouter.ai) hesabı açın, az miktarda kredi yükleyin ve harcama sınırı olan bir API anahtarı oluşturun.
+- [ ] `cp backend/.env.example backend/.env` komutunu çalıştırın, `OPENAI_API_KEY` satırına OpenRouter anahtarını yazın (model ayarları hazır).
 - [ ] `docker compose up -d --build` (8001 doluysa başına `BACKEND_PORT=8002` ekleyin).
 - [ ] <http://localhost:8080> adresinde belirti değerlendirme ve tahlil analizini gerçek anahtarla deneyin.
 
@@ -33,7 +33,7 @@ Kayıt istiyorsanız:
 
 - [ ] Kullanıcı girişi ekleyin (şu an yok).
 - [ ] KVKK/GDPR: aydınlatma ve açık rıza metnini bir hukukçuya kontrol ettirin.
-      Sağlık verisi yurt dışındaki bir servise (OpenAI) gönderiliyor.
+      Sağlık verisi yurt dışındaki bir servise (OpenRouter ve model sağlayıcısı) gönderiliyor.
 - [ ] Sohbet kaydını açtıysanız bir saklama süresi ve silme yöntemi belirleyin (otomatik silme yok).
 - [ ] Yapay zekâ yanıtlarını bir sağlık uzmanına inceletin.
 

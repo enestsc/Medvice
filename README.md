@@ -30,7 +30,7 @@ The user interface and AI prompts are currently **Turkish only**.
 ## Architecture
 
 ```
-Browser (React + Vite) ──► FastAPI backend ──► OpenAI API
+Browser (React + Vite) ──► FastAPI backend ──► OpenRouter / OpenAI API
         │
         └──► Supabase (optional: stores chat messages)
 ```
@@ -39,7 +39,7 @@ Browser (React + Vite) ──► FastAPI backend ──► OpenAI API
 |---|---|
 | Frontend | React 18, TypeScript, Vite, Tailwind CSS, shadcn/ui |
 | Backend | Python 3.11, FastAPI, pypdf |
-| AI | OpenAI Chat Completions (`gpt-4o-mini` by default) |
+| AI | OpenRouter (`openai/gpt-6-luna`) or any OpenAI-compatible API |
 
 ## Quick start with Docker
 
@@ -51,7 +51,7 @@ cd Medvice
 ```
 
 ```bash
-cp backend/.env.example backend/.env   # then set OPENAI_API_KEY
+cp backend/.env.example backend/.env   # then put your OpenRouter key in OPENAI_API_KEY
 docker compose up -d --build
 ```
 
@@ -87,7 +87,8 @@ npm run dev
 | Variable | Where | Default | Description |
 |---|---|---|---|
 | `OPENAI_API_KEY` | `backend/.env` | none | Required for AI features; without it they return `503` |
-| `OPENAI_MODEL` | `backend/.env` | `gpt-4o-mini` | Model name |
+| `OPENAI_BASE_URL` | `backend/.env` | OpenRouter in `.env.example` | OpenAI-compatible endpoint; empty means OpenAI |
+| `OPENAI_MODEL` | `backend/.env` | `openai/gpt-6-luna` in `.env.example` | Model name |
 | `CORS_ORIGINS` | `backend/.env` | local dev origins | Comma-separated allowed origins |
 | `SESSION_TTL` | `backend/.env` | `3600` | Session lifetime (seconds) |
 | `RATE_LIMIT_PER_MINUTE` | `backend/.env` | `30` | POST requests per client per minute (`0` disables) |
@@ -116,7 +117,7 @@ npm run lint && npm run build
 
 ## Privacy and known limitations
 
-- Health data entered by users is **sent to OpenAI** for processing.
+- Health data entered by users is **sent to an external AI service** (OpenRouter or OpenAI) for processing.
 - Chat messages are stored only if you configure Supabase. There is no automatic deletion.
 - Only PDFs that contain text are supported (no OCR for scans or photos).
 - Backend sessions live in memory: they are lost on restart, and only one worker is supported.

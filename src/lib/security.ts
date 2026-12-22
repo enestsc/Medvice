@@ -257,7 +257,7 @@ export class PrivacyManager {
     return `
 GİZLİLİK BİLDİRİMİ
 
-1. İŞLEME: Girdiğiniz bilgiler ve yüklediğiniz tahlil metni, yanıt üretmek için sunucumuza ve oradan OpenAI API'sine gönderilir. Metin anonimleştirilmez; rapora ad, kimlik numarası gibi bilgiler eklemeyin.
+1. İŞLEME: Girdiğiniz bilgiler ve yüklediğiniz tahlil metni, yanıt üretmek için sunucumuza ve oradan dış bir yapay zekâ servisine (OpenRouter veya OpenAI ile model sağlayıcısı) gönderilir. Metin anonimleştirilmez; rapora ad, kimlik numarası gibi bilgiler eklemeyin.
 
 2. SAKLAMA: Sunucudaki oturum bilgileri geçici bellekte tutulur ve süre dolunca veya sunucu yeniden başlayınca silinir. Sohbet mesaj kaydı etkinleştirilmişse yazdığınız mesajlar veritabanında saklanır; otomatik silme yoktur.
 

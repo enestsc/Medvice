@@ -12,6 +12,8 @@ def _csv(name: str, default: str) -> list[str]:
 class Settings(BaseModel):
     OPENAI_API_KEY: str = os.getenv("OPENAI_API_KEY", "")
     OPENAI_MODEL: str = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+    # Empty means api.openai.com; set it for OpenRouter or another compatible provider.
+    OPENAI_BASE_URL: str = os.getenv("OPENAI_BASE_URL", "")
     # Comma-separated list of allowed browser origins (CORS).
     # Defaults cover the Vite dev server (8080), Vite default (5173) and the Docker frontend.
     CORS_ORIGINS: list[str] = _csv(

@@ -27,7 +27,7 @@
 
 ## Mimari
 
-React + Vite arayüzü, FastAPI sunucusuna bağlanır; sunucu OpenAI API'yi çağırır.
+React + Vite arayüzü, FastAPI sunucusuna bağlanır; sunucu OpenRouter (veya OpenAI) API'yi çağırır.
 Supabase ayarlanırsa sohbet mesajları ayrıca oraya kaydedilir (isteğe bağlı).
 
 **Projeyi yeniden ayağa kaldıracaksanız:** [kurulum ve yapılacaklar listesi](docs/KURULUM.md).
@@ -42,7 +42,7 @@ cd Medvice
 ```
 
 ```bash
-cp backend/.env.example backend/.env   # sonra OPENAI_API_KEY değerini yazın
+cp backend/.env.example backend/.env   # sonra OPENAI_API_KEY satırına OpenRouter anahtarınızı yazın
 docker compose up -d --build
 ```
 
@@ -70,7 +70,7 @@ npm run lint && npm run build
 
 ## Gizlilik ve bilinen sınırlar
 
-- Kullanıcının girdiği sağlık verileri işlenmek üzere **OpenAI'ye gönderilir**.
+- Kullanıcının girdiği sağlık verileri işlenmek üzere **dış bir yapay zekâ servisine (OpenRouter veya OpenAI) gönderilir**.
 - Sohbet mesajları yalnızca Supabase ayarlanırsa saklanır; otomatik silme yoktur.
 - Yalnızca metin içeren PDF desteklenir (tarama ve fotoğraf için OCR yok).
 - Sunucu oturumları bellekte tutulur: yeniden başlatınca silinir, tek worker desteklenir.
