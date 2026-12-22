@@ -17,9 +17,9 @@
     --popover-foreground: 215 25% 27%;
 
     /* Birincil Renkler - Güvenilir Mavi */
-    --primary: 210 100% 50%;
+    --primary: 210 100% 40%;
     --primary-foreground: 0 0% 100%;
-    --primary-hover: 210 100% 45%;
+    --primary-hover: 210 100% 34%;
     --primary-light: 210 100% 96%;
 
     /* İkincil Renkler - Soft Gri */  
@@ -28,10 +28,10 @@
 
     /* Muted Renkler */
     --muted: 215 20% 98%;
-    --muted-foreground: 215 15% 58%;
+    --muted-foreground: 215 18% 42%;
 
     /* Accent Renkler - Tıbbi Yeşil */
-    --accent: 145 63% 49%;
+    --accent: 150 70% 27%;
     --accent-foreground: 0 0% 100%;
     --accent-light: 145 45% 95%;
 
@@ -46,13 +46,13 @@
     /* Sınırlar ve Girişler */
     --border: 215 20% 90%;
     --input: 215 20% 95%;
-    --ring: 210 100% 50%;
+    --ring: 210 100% 40%;
 
     /* Genel Ayarlar */
     --radius: 12px;
 
     /* Özel Gradientler */
-    --gradient-primary: linear-gradient(135deg, hsl(210 100% 50%), hsl(210 100% 60%));
+    --gradient-primary: linear-gradient(135deg, hsl(210 100% 36%), hsl(210 100% 42%));
     --gradient-card: linear-gradient(145deg, hsl(0 0% 100%), hsl(215 20% 98%));
     --gradient-hero: linear-gradient(135deg, hsl(210 100% 96%), hsl(145 45% 95%));
 
@@ -248,5 +248,14 @@
 
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

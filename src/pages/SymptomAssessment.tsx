@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Progress } from "@/components/ui/progress";
+import { AppHeader } from "@/components/AppHeader";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { 
@@ -15,9 +16,7 @@ import {
   AlertTriangle,
   Heart,
   Activity,
-  Clock
 } from "lucide-react";
-import { Link } from "react-router-dom";
 import { SymptomChat } from "@/components/SymptomChat";
 import { PrivacyConsent } from "@/components/PrivacyConsent";
 
@@ -266,21 +265,12 @@ const SymptomAssessment = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-primary-light via-background to-accent-light">
-      {/* Header */}
-      <nav className="border-b border-border/50 bg-background/80 backdrop-blur-sm">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <Link to="/" className="flex items-center gap-2 text-muted-foreground hover:text-foreground">
-              <ArrowLeft className="w-4 h-4" />
-              Ana Sayfaya Dön
-            </Link>
-            <Badge variant="outline">
-              <Clock className="w-3 h-3 mr-1" />
-              Ortalama 5 dakika
-            </Badge>
-          </div>
-        </div>
-      </nav>
+      <AppHeader>
+        <Badge variant="outline">
+          <AlertTriangle className="w-3 h-3 mr-1" />
+          Tanı koymaz
+        </Badge>
+      </AppHeader>
 
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-2xl mx-auto">
