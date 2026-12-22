@@ -93,15 +93,6 @@ export class SecurityManager {
     return { allowed: true };
   }
 
-  // Data sanitization
-  public sanitizeInput(input: string): string {
-    return input
-      .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '') // Remove script tags
-      .replace(/javascript:/gi, '') // Remove javascript: protocol
-      .replace(/on\w+\s*=/gi, '') // Remove event handlers
-      .trim();
-  }
-
   // Privacy protection
   public anonymizeData(data: any): any {
     const anonymized = { ...data };

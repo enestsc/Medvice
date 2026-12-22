@@ -88,14 +88,14 @@ const LabAnalysis = () => {
   }
 
   const handleFileProcessed = (extractedText: string, fileName: string) => {
-    const sanitizedText = securityManager.sanitizeInput(extractedText);
-    const contentValidation = securityManager.validateMedicalContent(sanitizedText);
+    const reportText = extractedText.trim();
+    const contentValidation = securityManager.validateMedicalContent(reportText);
 
     setSecurityWarnings(contentValidation.warnings);
 
     setAnalysisState((prev) => ({
       ...prev,
-      extractedText: sanitizedText,
+      extractedText: reportText,
       error: null,
     }));
     setUploadedFile(new File([extractedText], fileName)); // sadece bayrak için
